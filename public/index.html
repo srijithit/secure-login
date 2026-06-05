@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shield Login Engine </> BY SRIJITH</title>
+  <!-- Google Fonts Syne and Space Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrapper">
+    
+    <!-- ── Header ── -->
+    <header>
+      <div class="badge"><span class="badge-dot"></span>Shield Auth System v1.0.0</div>
+      <h1>SHIELD <span>LOGIN</span> ENGINE</h1>
+      <p class="subtitle">Secure Registration, Session Management &amp; MFA</p>
+    </header>
+
+    <!-- ── SQL Injection Toggle Panel ── -->
+    <div class="toggle-panel">
+      <div class="toggle-label">
+        <div class="toggle-title">
+          <span id="shieldIcon">🛡️</span> SQL Injection Protection
+        </div>
+        <div class="toggle-desc">Toggle between parameterized statements (Safe) and query string interpolation (Vulnerable)</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="sqlProtectionToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- ── Main App Card ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="card-title" id="cardTitle">Authentication Engine</span>
+        <span class="status-badge status-locked ml-auto" id="authStatusLabel">LOCKED</span>
+      </div>
+
+      <div class="card-body">
+        
+        <!-- Status Notification Banner -->
+        <div id="statusBanner" style="display: none;"></div>
+
+        <!-- VIEW 1: LOGIN VIEW -->
+        <div id="loginView" class="auth-view active">
+          <div class="form-title">Secure Portal Access</div>
+          <div class="form-subtitle">Identify yourself to establish a secure user session.</div>
+          
+          <form id="loginForm" autocomplete="off">
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Email Address</label>
+              <div class="input-group">
+                <span class="input-prefix">✉️</span>
+                <input type="email" id="loginEmail" placeholder="admin@example.com" required autocomplete="off">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">Access Password</label>
+              <div class="input-group">
+                <span class="input-prefix">🔑</span>
+                <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="off">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btnLoginSubmit">⚡ Authenticate</button>
+          </form>
+
+          <div class="form-footer">
+            Need an identity? <span class="form-link" id="linkToRegister">Register New User</span>
+          </div>
+        </div>
+
+        <!-- VIEW 2: REGISTER VIEW -->
+        <div id="registerView" class="auth-view">
+          <div class="form-title">Identity Registry</div>
+          <div class="form-subtitle">Create a cryptographic account identity.</div>
+          
+          <form id="registerForm" autocomplete="off">
+            <div class="form-group">
+              <label class="form-label" for="registerEmail">Email Address</label>
+              <div class="input-group">
+                <span class="input-prefix">✉️</span>
+                <input type="email" id="registerEmail" placeholder="user@example.com" required autocomplete="off">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label" for="registerPassword">Access Password</label>
+              <div class="input-group">
+                <span class="input-prefix">🔑</span>
+                <input type="password" id="registerPassword" placeholder="••••••••" required autocomplete="off">
+              </div>
+              
+              <!-- Password Strength Analyzer UI -->
+              <div class="strength-container">
+                <div class="strength-bar-wrapper">
+                  <div id="strengthBar" class="strength-bar"></div>
+                </div>
+                <div class="strength-text">
+                  <span>Strength Score:</span>
+                  <span class="strength-label" id="strengthLabel">Weak (0/4)</span>
+                </div>
+              </div>
+
+              <!-- Password Criteria checklist -->
+              <div class="password-requirements">
+                <div class="req-item" id="reqLength">
+                  <span class="req-icon"></span> Minimum 8 characters
+                </div>
+                <div class="req-item" id="reqUpper">
+                  <span class="req-icon"></span> One uppercase letter (A-Z)
+                </div>
+                <div class="req-item" id="reqLower">
+                  <span class="req-icon"></span> One lowercase letter (a-z)
+                </div>
+                <div class="req-item" id="reqNumber">
+                  <span class="req-icon"></span> One numeric digit (0-9)
+                </div>
+                <div class="req-item" id="reqSpecial">
+                  <span class="req-icon"></span> One special character (!@#$%^&*)
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btnRegisterSubmit" disabled>💾 Create Account</button>
+          </form>
+
+          <div class="form-footer">
+            Already registered? <span class="form-link" id="linkToLogin">Return to Login</span>
+          </div>
+        </div>
+
+        <!-- VIEW 3: 2FA VERIFICATION PROMPT VIEW -->
+        <div id="verify2faView" class="auth-view">
+          <div class="form-title">Multi-Factor Gateway</div>
+          <div class="form-subtitle">Enter the 6-digit TOTP token generated by your authenticator app.</div>
+          
+          <form id="verify2faForm" autocomplete="off">
+            <div class="form-group">
+              <label class="form-label" for="totpToken">Verification Code</label>
+              <div class="input-group">
+                <span class="input-prefix">🔢</span>
+                <input type="text" id="totpToken" maxlength="6" placeholder="000000" required autocomplete="off">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit">🔑 Verify Identity</button>
+          </form>
+
+          <div class="form-footer">
+            <span class="form-link" id="cancel2faLink">Cancel Authentication</span>
+          </div>
+        </div>
+
+        <!-- VIEW 4: SECURE DASHBOARD (LOGGED IN) -->
+        <div id="dashboardView" class="auth-view">
+          <div class="user-welcome">
+            <div>
+              <div class="form-subtitle" style="margin-bottom: 2px;">Session Established:</div>
+              <div class="user-email-text" id="dashboardUserEmail">loading...</div>
+            </div>
+            <button class="btn-logout" id="btnLogout">Logout</button>
+          </div>
+
+          <div class="dashboard-grid" style="margin-top: 24px;">
+            
+            <!-- Session Stats -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-title">💾 Session Diagnostics</div>
+              <table class="metadata-table">
+                <tr>
+                  <td class="metadata-key">Session Cookie</td>
+                  <td class="metadata-val"><span class="tag-header">HTTPOnly</span><span class="tag-header">SameSite:Strict</span><br><small id="sessionCookieVal"></small></td>
+                </tr>
+                <tr>
+                  <td class="metadata-key">Active CSRF Token</td>
+                  <td class="metadata-val" id="sessionCsrfVal"></td>
+                </tr>
+                <tr>
+                  <td class="metadata-key">Session ID</td>
+                  <td class="metadata-val" id="sessionIdVal"></td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- Active Security Headers -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-title">🛡️ Response Security Headers</div>
+              <table class="metadata-table">
+                <tr>
+                  <td class="metadata-key">X-Content-Type-Options</td>
+                  <td class="metadata-val"><code>nosniff</code> <span style="color: var(--accent3)">[ACTIVE]</span><br><small style="color: var(--text-muted)">Prevents browser MIME-type sniffing.</small></td>
+                </tr>
+                <tr>
+                  <td class="metadata-key">X-Frame-Options</td>
+                  <td class="metadata-val"><code>DENY</code> <span style="color: var(--accent3)">[ACTIVE]</span><br><small style="color: var(--text-muted)">Blocks clickjacking via framing.</small></td>
+                </tr>
+                <tr>
+                  <td class="metadata-key">Content-Security-Policy</td>
+                  <td class="metadata-val"><code>default-src 'self'...</code> <span style="color: var(--accent3)">[ACTIVE]</span><br><small style="color: var(--text-muted)">Restricts asset execution sources.</small></td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- Two-Factor Configuration -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-title">🔑 Multi-Factor Authentication</div>
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div class="badge-2fa-status">
+                  MFA STATUS: 
+                  <span id="mfaStatusLabel" class="status-inactive">INACTIVE</span>
+                </div>
+                <button class="btn-action-2fa" id="btnToggle2fa">Setup MFA</button>
+              </div>
+
+              <!-- Setup 2FA Box (Expandable) -->
+              <div id="mfaSetupBox" class="setup-2fa-container" style="display: none;">
+                <div class="qr-code-wrapper">
+                  <img id="qrCodeImg" src="" alt="Scan QR Code">
+                </div>
+                
+                <div class="secret-label">Secret Key</div>
+                <div class="secret-key-display" id="mfaSecretDisplay"></div>
+                <p style="font-size: 10px; color: var(--text-muted); margin-bottom: 16px;">
+                  Scan the QR code using Google Authenticator or Microsoft Authenticator, then input the generated 6-digit verification code below to activate.
+                </p>
+
+                <div class="form-group" style="width: 100%; max-width: 200px; margin-bottom: 12px;">
+                  <label class="form-label" style="text-align: left;">Verification Code</label>
+                  <div class="input-group">
+                    <input type="text" id="mfaSetupCode" maxlength="6" placeholder="000000" style="text-align: center;">
+                  </div>
+                </div>
+
+                <button class="btn-submit" id="btnEnable2faConfirm" style="max-width: 200px; padding: 10px;">Activate MFA</button>
+              </div>
+
+              <!-- Disable 2FA Box -->
+              <div id="mfaDisableBox" class="setup-2fa-container" style="display: none; border-color: rgba(255, 59, 48, 0.3);">
+                <p style="font-size: 10px; color: var(--text-muted); margin-bottom: 16px;">
+                  To deactivate Multi-Factor Authentication, enter a valid 6-digit TOTP token below.
+                </p>
+                <div class="form-group" style="width: 100%; max-width: 200px; margin-bottom: 12px;">
+                  <label class="form-label" style="text-align: left;">Authenticator Code</label>
+                  <div class="input-group">
+                    <input type="text" id="mfaDisableCode" maxlength="6" placeholder="000000" style="text-align: center;">
+                  </div>
+                </div>
+                <button class="btn-submit btn-disable-2fa" id="btnDisable2faConfirm" style="max-width: 200px; padding: 10px;">Deactivate MFA</button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- /card-body -->
+    </div><!-- /card -->
+
+    <!-- ── Security Audit Terminal ── -->
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="terminal-title">// Security Audit Logs</span>
+        <span class="terminal-meta" id="terminalStatus">https://localhost:3000/</span>
+      </div>
+      <div class="terminal-inner" id="terminalOut">
+        <!-- Terminal lines will go here -->
+        <div class="log-line">
+          <span class="log-ts">[--:--:--]</span>
+          <span class="log-msg c-info">[+] ShieldEngine Authentication Gateway initialized.</span>
+        </div>
+        <div class="log-line">
+          <span class="log-ts">[--:--:--]</span>
+          <span class="log-msg c-ok">[✓] Local Environment: ONLINE &nbsp;|&nbsp; Protection: READY</span>
+        </div>
+        <div class="log-line">
+          <span class="log-ts">[--:--:--]</span>
+          <span class="log-msg c-info">[*] Select SQL Mode and authenticate to inspect operations...<span class="cursor"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Page Footer ── -->
+    <footer class="page-footer">
+      <a href="https://srijith.vercel.app/" target="_blank" rel="noopener">Design by SRIJITH</a>
+    </footer>
+
+  </div><!-- /wrapper -->
+
+  <script src="app.js"></script>
+</body>
+</html>
